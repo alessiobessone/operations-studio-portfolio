@@ -1,0 +1,39 @@
+name: Independent demo verification
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run audit
+      - run: npm run audit:history
+      - run: npm audit --audit-level=moderate
+      - name: Audit bundled PDF library
+        run: |
+          mkdir -p /tmp/pdf-audit
+          cp scripts/vendor-dependencies.json /tmp/pdf-audit/package.json
+          npm install --prefix /tmp/pdf-audit --package-lock-only --ignore-scripts
+          npm audit --prefix /tmp/pdf-audit --audit-level=moderate
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium ffmpeg
+      - name: Browser, downloads, privacy and responsive checks
+        run: |
+          node scripts/serve.mjs --dist > /tmp/portfolio-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID"' EXIT
+          for i in {1..30}; do curl --fail --silent http://127.0.0.1:4173/ > /dev/null && break; sleep 1; done
+          npm run test:browser
