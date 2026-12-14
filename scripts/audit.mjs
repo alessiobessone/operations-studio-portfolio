@@ -1,7 +1,0 @@
-import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';
-const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>['.git','node_modules','dist'].includes(e.name)?[]:e.isDirectory()?walk(path.join(d,e.name)):[path.join(d,e.name)]);
-const rules=[['private-key',/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/],['credential',/gh[pousr]_[A-Za-z0-9]{30,}|sb_secret_[A-Za-z0-9_-]{20,}|AKIA[A-Z0-9]{16}/],['operational-endpoint',/https?:\/\/[a-z0-9-]+\.supabase\.co\b|postgres(?:ql)?:\/\//i],['private-path',/\/Users\/[a-z][^\s"']*/]];
-const results=[];let files=0;for(const f of walk('.')){if(f==='docs/evidence/audit.json')continue;files++;const bytes=fs.readFileSync(f);for(const[name,re]of rules)if(re.test(bytes.toString()))results.push({file:f,rule:name});}
-for(const f of['api','database','lib','google','public/assets'])if(fs.existsSync(f))results.push({file:f,rule:'unexpected-legacy-directory'});
-const library=fs.readFileSync('public/vendor/pdf-lib-1.17.1.min.js'),sha=crypto.createHash('sha256').update(library).digest('hex');if(sha!=='0f9a5cad07941f0826586c94e089d89b918c46e5c17cf2d5a3c6f666e3bc694f')results.push({rule:'vendor-integrity'});
-const report={files,findings:results,dependency:{name:'pdf-lib',version:'1.17.1',sha256:sha},scope:'Current independent snapshot; public-history cleanup verified separately.'};fs.mkdirSync('docs/evidence',{recursive:true});fs.writeFileSync('docs/evidence/audit.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report));if(results.length)process.exitCode=1;

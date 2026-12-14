@@ -1,5 +1,5 @@
-# Security
+# Security / Sicurezza
 
-Do not enter real information. This static personal demo has no account, backend, database, tracker or network integration. State is temporary browser memory. Use the repository owner's GitHub profile for contact; do not disclose secrets in public issues.
+This repository publishes documentation only. Do not add derived application source, company assets, personal addresses, credentials or operational endpoints. The demo remains protected and separate from company TEST/production systems.
 
-`npm test` checks domain validation, idempotency, reset foundations, CSV formula protection and runtime isolation. `npm run audit` scans current files and verifies the unmodified PDF library hash. `npm run test:browser` checks desktop/mobile workflows, downloads, bilingual rendering, script errors and network/CSP isolation. Security checks do not prove legal ownership or erase historical public copies.
+Il repository pubblica soltanto documentazione. Non aggiungere codice derivato, asset aziendali, indirizzi personali, credenziali o endpoint operativi. I controlli automatici verificano i materiali pubblici; i test dell’applicazione sono eseguiti sulla copia riservata.
